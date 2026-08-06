@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Кино-свидание с любимой</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-cyan: #00e5ff;
+            --dark-bg: #020813;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--dark-bg);
+            color: #fff;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes cinematicTextFade {
+            0% { opacity: 0; transform: scale(0.9) translateY(10px); filter: blur(10px); }
+            20% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+            80% { opacity: 1; transform: scale(1.02) translateY(0); filter: blur(0); }
+            100% { opacity: 0; transform: scale(1.1) translateY(-10px); filter: blur(10px); }
+        }
+        
+        @keyframes overlayFadeOut {
+            0% { opacity: 1; pointer-events: auto; }
+            100% { opacity: 0; pointer-events: none; visibility: hidden; }
+        }
+
+        .intro-text-1 { animation: cinematicTextFade 3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .intro-text-2 { animation: cinematicTextFade 3s cubic-bezier(0.4, 0, 0.2, 1) 2.5s forwards; opacity: 0; }
+        .intro-overlay { animation: overlayFadeOut 1.5s ease-in-out 5.5s forwards; }
+
+        .bg-ocean {
+            background: url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?q=80&w=2070&auto=format&fit=crop') no-repeat center center;
+            background-size: cover;
+            animation: breathe 30s infinite alternate ease-in-out;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+        }
+        .show-ocean { opacity: 0.6; }
+
+        @keyframes breathe {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.15) translate(-1%, -1%); }
+        }
+
+        .glass-panel {
+            background: rgba(10, 20, 35, 0.4);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .glow-text {
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.5), 0 0 30px rgba(0, 229, 255, 0.3);
+        }
+        
+        .neon-border {
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .neon-border:hover {
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.4);
+            border-color: rgba(0, 229, 255, 0.5);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+        @keyframes floatFast {
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-20px) rotate(-15deg) scale(1.05); }
+        }
+        .float-1 { animation: floatSlow 7s ease-in-out infinite; }
+        .float-2 { animation: floatFast 5s ease-in-out infinite 1s; }
+        .float-3 { animation: floatSlow 8s ease-in-out infinite 2s; }
+
+        @keyframes contentReveal {
+            0% { opacity: 0; transform: translateY(50px) scale(0.95); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        .main-content-hidden { opacity: 0; visibility: hidden; }
+        .animate-reveal {
+            visibility: visible;
+            animation: contentReveal 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+            animation-delay: 6s; /* Trigger after intro */
+        }
+
+        /* Custom Button Gradient */
+        .btn-gradient {
+            background: linear-gradient(135deg, #00b4db, #0083b0);
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center relative">
+
+    <!-- Cinematic Intro Sequence -->
+    <div id="introContainer" class="fixed inset-0 z-[100] bg-black flex items-center justify-center intro-overlay">
+        <h2 class="absolute text-3xl md:text-5xl font-light text-center px-6 tracking-widest intro-text-1 text-gray-200">
+            Какие планы на вечер?
+        </h2>
+        <h2 class="absolute text-3xl md:text-5xl font-bold text-center px-6 tracking-widest intro-text-2 text-white glow-text">
+            Отменяй всё.
+        </h2>
+    </div>
+    
+    <!-- Background Layer & Particle Canvas -->
+    <div id="oceanBg" class="absolute inset-0 bg-ocean w-full h-full z-0"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-[#020b14] via-[#020b14]/80 to-transparent z-10 pointer-events-none"></div>
+    <canvas id="particleCanvas" class="absolute inset-0 z-[15] pointer-events-none opacity-50"></canvas>
+
+    <!-- Floating Background Elements -->
+    <div id="floatingElements" class="absolute inset-0 z-[18] pointer-events-none opacity-0 transition-opacity duration-1000" style="transition-delay: 6s;">
+        <div class="absolute top-[10%] left-[5%] text-5xl float-1 drop-shadow-2xl opacity-60 filter blur-[1px]">🍿</div>
+        <div class="absolute top-[25%] right-[10%] text-6xl float-2 drop-shadow-2xl opacity-70">🕶️</div>
+        <div class="absolute bottom-[20%] left-[15%] text-4xl float-3 drop-shadow-2xl opacity-50 filter blur-[2px]">🍿</div>
+        <div class="absolute bottom-[30%] right-[5%] float-1 drop-shadow-2xl opacity-40 filter blur-[1px]">
+            <img src="https://img.icons8.com/color/240/corgi.png" alt="Corgi" class="w-12 h-12 object-contain grayscale opacity-50">
+        </div>
+    </div>
+
+    <!-- Main Invitation Card -->
+    <div id="mainCard" class="main-content-hidden animate-reveal glass-panel relative z-20 w-[92%] max-w-md rounded-[32px] p-7 md:p-10 flex flex-col items-center text-center">
+        
+        <!-- The specific Corgi image sitting on top -->
+        <div class="absolute -top-16 left-1/2 -translate-x-1/2 z-30 drop-shadow-[0_15px_15px_rgba(0,0,0,0.6)] w-28 h-28 transform hover:scale-110 transition-transform duration-300">
+             <img src="https://img.icons8.com/color/240/corgi.png" alt="Corgi" class="w-full h-full object-contain">
+        </div>
+
+        <!-- Typography & Titles -->
+        <div class="mt-6 mb-2">
+            <h3 class="text-cyan-400 font-semibold tracking-[0.2em] text-xs uppercase mb-2">Премьера вечера</h3>
+            <h1 class="text-5xl font-black uppercase tracking-widest text-white glow-text">Одиссея</h1>
+        </div>
+        
+        <p class="text-sm md:text-base text-gray-300 mb-8 font-light leading-relaxed px-2">
+            Билеты куплены, места забронированы. Тебе осталось только нарядиться и наслаждаться вечером 🎬
+        </p>
+
+        <!-- Information Block -->
+        <div class="w-full space-y-3 mb-8 text-left">
+            
+            <!-- 2GIS Interactive Button -->
+            <a href="https://2gis.ru/vladivostok/search/%D0%9A%D0%B8%D0%BD%D0%BE%D1%82%D0%B5%D0%B0%D1%82%D1%80%D1%8B/rubricId/192/firm/3518965489890968/131.938069%2C43.111966" 
+               target="_blank" rel="noopener noreferrer" 
+               class="block w-full bg-white/5 hover:bg-white/10 p-4 rounded-2xl neon-border border border-white/10 group cursor-pointer">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-2xl group-hover:scale-125 transition-transform duration-300">📍</div>
+                        <div>
+                            <div class="text-sm font-bold text-white tracking-wide">К/Т «Владивосток»</div>
+                            <div class="text-[11px] font-medium text-cyan-400 mt-1 uppercase tracking-wider flex items-center">
+                                Открыть маршрут в 2GIS
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-cyan-400 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Date and Time -->
+            <div class="flex space-x-3">
+                <div class="flex-1 bg-white/5 p-4 rounded-2xl border border-white/5 flex items-center space-x-3">
+                    <div class="text-xl">🗓️</div>
+                    <div class="text-sm font-bold text-white tracking-wide">Сегодня</div>
+                </div>
+                <div class="flex-1 bg-white/5 p-4 rounded-2xl border border-white/5 flex items-center space-x-3">
+                    <div class="text-xl">⏰</div>
+                    <div class="text-sm font-bold text-cyan-300 tracking-wide">20:50</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action CTA -->
+        <button onclick="acceptInvite()" class="btn-gradient w-full py-4 rounded-2xl text-white font-bold tracking-[0.15em] uppercase text-sm shadow-[0_10px_30px_rgba(0,183,219,0.4)] hover:shadow-[0_15px_40px_rgba(0,183,219,0.6)] hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
+            <span class="relative z-10">Буду готова! ❤️</span>
+            <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
+        </button>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-lg hidden opacity-0 transition-opacity duration-500">
+        <div class="glass-panel p-10 rounded-[32px] max-w-[85%] sm:max-w-sm text-center transform scale-75 transition-transform duration-500 border-cyan-500/30" id="modalContent">
+            
+            <div class="mb-6 flex justify-center items-end space-x-2 h-24 relative">
+                <span class="text-5xl animate-bounce" style="animation-delay: 0.1s">🍿</span>
+                <!-- The specific Corgi image in modal -->
+                <img src="https://img.icons8.com/color/240/corgi.png" alt="Corgi" class="w-20 h-20 object-contain z-10 animate-bounce" style="animation-delay: 0s">
+                <span class="text-5xl animate-bounce" style="animation-delay: 0.2s">🕶️</span>
+            </div>
+
+            <h2 class="text-3xl font-black text-white mb-3 uppercase tracking-wider glow-text">Договорились!</h2>
+            <p class="text-gray-300 mb-8 font-light leading-relaxed text-sm">
+                Места заняты, попкорн заряжен. До встречи на сеансе! 
+            </p>
+            
+            <button onclick="closeModal()" class="px-8 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold uppercase text-xs tracking-widest border border-white/20 transition-colors">
+                Закрыть
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Trigger background reveal after intro
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById('oceanBg').classList.add('show-ocean');
+                document.getElementById('floatingElements').classList.remove('opacity-0');
+            }, 6000); // 6 seconds matches the CSS intro animation timings
+            
+            // Initialize Particles
+            initParticles();
+        });
+
+        // Modal Logic
+        function acceptInvite() {
+            const modal = document.getElementById('successModal');
+            const content = document.getElementById('modalContent');
+            
+            modal.classList.remove('hidden');
+            
+            // Small delay to allow display:block to apply before animating opacity
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-75');
+                content.classList.add('scale-100');
+            });
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('successModal');
+            const content = document.getElementById('modalContent');
+            
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-75');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 500); // Wait for transition
+        }
+
+        // --- Canvas Particle System (Cinematic Dust) ---
+        function initParticles() {
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2.5 + 0.5;
+                    this.speedX = Math.random() * 1 - 0.5;
+                    this.speedY = Math.random() * -1 - 0.5; // Flow upwards
+                    this.opacity = Math.random() * 0.5 + 0.1;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    
+                    // Wrap around screen
+                    if (this.y < 0) this.y = canvas.height;
+                    if (this.x < 0) this.x = canvas.width;
+                    if (this.x > canvas.width) this.x = 0;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(0, 229, 255, ${this.opacity})`; // Cyan color
+                    ctx.fill();
+                }
+            }
+
+            // Create particle pool
+            const particleCount = window.innerWidth < 768 ? 40 : 100; // Less on mobile
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+            
+            animate();
+        }
+    </script>
+</body>
+</html>
